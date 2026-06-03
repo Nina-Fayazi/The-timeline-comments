@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Timeline</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 30px; background-color: #f4f4f4; }
+        .container { max-width: 700px; background: white; padding: 20px; border: 1px solid #ccc; }
+        h2 { border-bottom: 2px solid #000; padding-bottom: 10px; }
+        textarea { width: 100%; height: 60px; margin-bottom: 5px; }
+        .btn-blue { background-color: #0056b3; color: white; padding: 5px 10px; border: none; cursor: pointer; }
+        .btn-green { background-color: #1e7e34; color: white; padding: 5px 10px; border: none; cursor: pointer; }
+        .post-box, .comment-box { margin-top: 20px; padding: 10px; border-bottom: 1px solid #ddd; }
+        .author { font-weight: bold; font-size: 0.9em; }
+        .date { color: #666; font-size: 0.8em; }
+        .content { margin: 8px 0; font-size: 0.95em; line-height: 1.4; }
+        .comments-section { margin-left: 30px; background: #fafafa; padding: 5px 10px; border-left: 3px solid #ccc; }
+        .error { color: red; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Timeline</h2>
+
+    <% if (error) { %>
+        <p class="error"><%= error %></p>
+    <% } %>
+
+    <div class="post-form">
+        <h3>Post a message</h3>
+        <form action="/posts" method="POST">
+            <textarea name="post" placeholder="Type your message here... (min 25 characters)"></textarea>
+            <div style="text-align: right;">
+                <button type="submit" class="btn-blue">Post a message</button>
+            </div>
+        </form>
+    </div>
+
+    <hr>
+
+    <% posts.forEach(function(post) { %>
+        <div class="post-box">
+            <span class="author">Anonymous User</span> - 
+            <span class="date"><%= new Date(post.createdAt).toLocaleDateString() %></span>
+            <p class="content"><%= post.post %></p>
+
+            <div class="comments-section">
+                <% post.comments.forEach(function(comment) { %>
+                    <div class="comment-box">
+                        <span class="author">Guest Contributor</span> - 
+                        <span class="date"><%= new Date(comment.createdAt).toLocaleDateString() %></span>
+                        <p class="content"><%= comment.comment %></p>
+                    </div>
+                <% }); %>
+
+                <form action="/posts/<%= post._id %>/comments" method="POST" style="margin-top: 15px;">
+                    <span class="author">Post a comment</span>
+                    <textarea name="comment" placeholder="Write a comment... (min 25 characters)"></textarea>
+                    <div style="text-align: right;">
+                        <button type="submit" class="btn-green">Post a comment</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    <% }); %>
+</div>
+
+</body>
+</html>
